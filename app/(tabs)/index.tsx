@@ -1,98 +1,177 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { getCategories, useTodoStore } from "@/hooks/use-todo-store";
 
-export default function HomeScreen() {
+export default function CategoryScreen() {
+  const { tasks } = useTodoStore();
+  const categories = getCategories();
+  const completedCount = tasks.filter((task) => task.done).length;
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <SafeAreaView style={styles.container}>
+      <FlatList
+        data={categories}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.listContent}
+        ListHeaderComponent={
+          <View style={styles.headerWrap}>
+            <Text style={styles.title}>提醒事項</Text>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+            <View style={styles.heroCard}>
+              <Text style={styles.heroLabel}>任務進度</Text>
+              <Text style={styles.heroValue}>
+                {completedCount} / {tasks.length}
+              </Text>
+              <Text style={styles.heroCaption}>
+                用分類卡片快速檢視待辦，第二頁進入完整列表。
+              </Text>
+            </View>
+          </View>
+        }
+        renderItem={({ item }) => {
+          const categoryTasks = tasks.filter(
+            (task) => task.categoryId === item.id,
+          );
+          const doneCount = categoryTasks.filter((task) => task.done).length;
+
+          return (
+            <View style={styles.categoryCard}>
+              <View
+                style={[styles.categoryAccent, { backgroundColor: item.color }]}
+              />
+              <View
+                style={[styles.categoryIcon, { backgroundColor: item.color }]}
+              >
+                <Text style={styles.categoryEmoji}>{item.emoji}</Text>
+              </View>
+
+              <View style={styles.categoryBody}>
+                <Text style={styles.categoryName}>{item.name}</Text>
+                <Text style={styles.categoryMeta}>
+                  {doneCount} 已完成 · {categoryTasks.length} 項待辦
+                </Text>
+              </View>
+
+              <View style={styles.categoryCountPill}>
+                <Text style={styles.categoryCountText}>
+                  {categoryTasks.length}
+                </Text>
+              </View>
+            </View>
+          );
+        }}
+      />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
+    backgroundColor: "#F2F2F7",
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  headerWrap: {
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    paddingBottom: 12,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
+  kicker: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#8E8E93",
+    letterSpacing: 1,
+    textTransform: "uppercase",
+  },
+  title: {
+    marginTop: 4,
+    fontSize: 36,
+    fontWeight: "800",
+    color: "#111827",
+  },
+  heroCard: {
+    marginTop: 16,
+    borderRadius: 28,
+    padding: 18,
+    backgroundColor: "#111827",
+  },
+  heroLabel: {
+    color: "#9CA3AF",
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  heroValue: {
+    marginTop: 8,
+    fontSize: 34,
+    fontWeight: "800",
+    color: "#FFFFFF",
+  },
+  heroCaption: {
+    marginTop: 8,
+    color: "#D1D5DB",
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  listContent: {
+    paddingBottom: 24,
+  },
+  categoryCard: {
+    marginHorizontal: 16,
+    marginTop: 12,
+    padding: 16,
+    borderRadius: 24,
+    backgroundColor: "#FFFFFF",
+    flexDirection: "row",
+    alignItems: "center",
+    overflow: "hidden",
+    shadowColor: "#0F172A",
+    shadowOpacity: 0.07,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 3,
+  },
+  categoryAccent: {
+    position: "absolute",
     left: 0,
-    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    width: 6,
+  },
+  categoryIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  categoryEmoji: {
+    fontSize: 24,
+  },
+  categoryBody: {
+    flex: 1,
+    marginLeft: 14,
+  },
+  categoryName: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#111827",
+  },
+  categoryMeta: {
+    marginTop: 4,
+    fontSize: 13,
+    color: "#6B7280",
+  },
+  categoryCountPill: {
+    minWidth: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: "#F3F4F6",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  categoryCountText: {
+    fontSize: 15,
+    fontWeight: "800",
+    color: "#111827",
   },
 });
