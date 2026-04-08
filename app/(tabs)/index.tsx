@@ -24,7 +24,7 @@ export default function CategoryScreen() {
                 {completedCount} / {tasks.length}
               </Text>
               <Text style={styles.heroCaption}>
-                用分類卡片快速檢視待辦，第二頁進入完整列表。
+                用分類頁面快速檢視待辦，第二頁進入完整列表。
               </Text>
             </View>
           </View>
